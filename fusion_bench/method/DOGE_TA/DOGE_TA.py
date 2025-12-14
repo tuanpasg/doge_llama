@@ -89,8 +89,14 @@ class DOGE_TA_Algorithm(
         pretrained_sd = pretrained_model.state_dict(keep_vars=True)
         filtered_keys = [
             k
-            for k in pretrained_sd.keys()
-            if ("encoder" in k and "layer_norm" not in k and "weight" in k)
+            for k, v in pretrained_sd.items()
+            if (
+                "embed" not in k.lower()          # exclude embedding layer
+                and v.ndim == 2                   # keep only 2D tensors
+                and "bias" not in k.lower()       # exclude bias if any
+            )
+            # for k in pretrained_sd.keys()
+            # if ("encoder" in k and "layer_norm" not in k and "weight" in k)
         ]  # Flan T5: "layer_norm" not in k and ("q.weight" in k or "v.weight" in k)
 
         for model_name in modelpool.model_names:
